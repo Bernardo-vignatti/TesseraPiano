@@ -1,60 +1,99 @@
+<div align="center">
+
+<img src="src/tessera_piano/resources/icons/tessera-48.png" width="64" alt="">
+
 # Tessera Piano
 
-Biblioteca de músicas e interpretação por teclado para [Visual Pianos](https://www.roblox.com/games/5593470048/Visual-Pianos) e pianos compatíveis no Roblox. Aplicativo para Windows 10/11 de 64 bits, com interface Qt Quick.
+**A MIDI library and musical performer for Roblox pianos.**<br>
+Imports a song, shapes the phrasing and pedal, and plays it through the keyboard in Visual Pianos.
 
-![Reprodução no Tessera Piano](docs/images/player.png)
+[![Checks](https://github.com/Bernardo-vignatti/TesseraPiano/actions/workflows/checks.yml/badge.svg)](https://github.com/Bernardo-vignatti/TesseraPiano/actions/workflows/checks.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-d9a441)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-10%2F11%20x64-2b2b2b)
+![Python](https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white)
+![Qt Quick](https://img.shields.io/badge/Qt%20Quick-PySide6-41cd52?logo=qt&logoColor=white)
 
-## Instalação
+[**Download**](https://github.com/Bernardo-vignatti/TesseraPiano/releases/latest) · [Leia em português](README.pt-BR.md) · [Development guide (pt-BR)](docs/development.md) · [Changelog](CHANGELOG.md)
 
-Baixe o instalador na página de [Releases](https://github.com/Bernardo-vignatti/TesseraPiano/releases/latest). Python e as bibliotecas necessárias já acompanham o aplicativo.
+<img src="docs/images/player.png" alt="Tessera Piano playing a song" width="100%">
 
-Na [primeira abertura](docs/images/setup.png), configure aparência, alcance do piano, interpretação e bandeja. Você também pode começar com os padrões e voltar ao assistente nas configurações.
+</div>
 
-## Como tocar
+## Why it exists
 
-1. Importe um MIDI, `piano.json` ou partitura TXT, ou escolha uma música da coleção.
-2. Escolha o alcance de 61 ou 88 teclas. Para 88, ative também **88key** no jogo.
-3. Abra o piano no Roblox e feche o chat.
-4. Pressione **F6** e selecione o jogo durante a contagem.
-5. Use **F8** ou **Esc** para interromper. Mudar de janela durante a execução também interrompe o envio.
+Playing a MIDI file by pressing keys usually sounds mechanical and loses the pedal. Tessera Piano treats the file as music: it plans phrasing, articulation and sustain before the first key is sent.
 
-O aplicativo verifica se a janela selecionada pertence ao Roblox. Ele envia teclas pelo Windows, sem acessar a memória do jogo.
+## Features
 
-## Interpretação e pedal
+| | |
+|---|---|
+| 🎼 **Library** | Import MIDI, `piano.json` or TXT sheets, or pick from the included classical pieces. |
+| 🎹 **61 or 88 keys** | Adapts the notes to the range of the instrument. |
+| 🎭 **Interpretation** | *Original*, *Natural* or *Expressive*, with adjustable intensity. |
+| 🦶 **Sustain pedal** | Uses the pedal in the MIDI, or creates contextual pedaling when there is none. |
+| 🖥️ **Desktop app** | Light and dark themes, reduced motion, shortcuts, drag and drop and system tray. |
+| 🔐 **Signed updates** | Every download is checked against a signed manifest and SHA-256. |
+| 🛑 **Safe stop** | Changing windows interrupts playback, so keys never go to another program. |
 
-- **Original:** mantém tempos e articulações, com as adaptações necessárias ao teclado físico.
-- **Natural:** acrescenta fraseado discreto e pequenas diferenças de ataque.
-- **Expressivo:** aumenta a presença dessas variações. A intensidade é ajustável.
+## How it works
 
-O modo de pedal **Automático** usa CC64 quando presente e gera pedalização contextual quando o arquivo não tem esse controle. **Apenas MIDI**, **Ligado**, **Desligado** e **Manual** também estão disponíveis.
+```mermaid
+flowchart LR
+  A[MIDI, JSON or TXT] --> B[Musical model<br>tracks, tempo, pedal]
+  B --> C[Interpretation<br>phrasing and sustain]
+  C --> D[Schedule]
+  D --> E[Windows key events]
+  E --> F[Roblox piano]
+```
 
-No Visual Pianos, **Espaço solto liga a sustentação; Espaço segurado desliga**. Os testes de pedal e alcance nas configurações ajudam a conferir a resposta do instrumento. O teclado comum não transmite velocity; o volume das notas depende da entrada oferecida pelo jogo.
+The app checks that the selected window belongs to Roblox and sends ordinary key presses through Windows. It never reads or changes the game's memory.
 
-Importações antigas continuam funcionando. Para recuperar faixas, alturas ou pedal que uma versão antiga não guardou, reimporte o MIDI original. Novas importações preservam uma cópia da origem.
+## Getting started
 
-## Biblioteca e preferências
+1. Download and run the installer from the [latest release](https://github.com/Bernardo-vignatti/TesseraPiano/releases/latest). Python is already included.
+2. Choose a song and a range of 61 or 88 keys. For 88, also enable **88key** in the game.
+3. Open a piano in [Visual Pianos](https://www.roblox.com/games/5593470048/Visual-Pianos) and close the chat.
+4. Press **F6** and select the game during the countdown.
+5. Press **F8** or **Esc** to stop.
 
-Os dados ficam em `%LOCALAPPDATA%\TesseraPiano`. Atualização e desinstalação preservam essa pasta. Favoritos, nomes personalizados e exclusões reversíveis continuam disponíveis após migrar da versão 3.1.
+The installer has no Windows publisher certificate, so SmartScreen may show a warning.
 
-Temas claro, escuro e do sistema, redução de movimento, atalhos, importação por arrastar arquivos e modo bandeja estão nas configurações. **Ctrl+O** importa; **Ctrl+F** busca; **Ctrl+,** abre configurações.
-
-Na reprodução, interpretação, pedal e alcance ficam no painel lateral. Em janelas menores, abra **Interpretação** para acessar os mesmos ajustes. O menu da música permite renomear e remover; as exclusões podem ser desfeitas nas configurações.
-
-O aplicativo consulta novas releases no GitHub quando essa opção está ativada. Downloads são autenticados com manifesto assinado e SHA-256; a instalação acontece quando você escolher atualizar. Músicas e preferências não são enviadas. Não há telemetria.
-
-## Desenvolvimento
-
-Python 3.12 e um ambiente virtual:
+## Development
 
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-dev.lock
 .venv\Scripts\python -m pip install -e . --no-deps
 .venv\Scripts\python -m tessera_piano
+.venv\Scripts\python -m pytest -q
 ```
 
-Consulte [desenvolvimento e distribuição](docs/development.md) para testes, prévia sem envio de teclas, compilação e publicação.
+Every push runs the tests, Ruff, a real interface check with simulated keyboard output and a secret scan of the Git history. The [development guide](docs/development.md) covers building and releasing.
 
-## Licença
+<details>
+<summary><b>Project structure</b></summary>
 
-O código próprio é [MIT](LICENSE). Músicas e dependências mantêm suas [licenças e atribuições](THIRD_PARTY_NOTICES.md).
+```
+src/tessera_piano/   musical model, import, interpretation, playback, updates and QML interface
+tests/               logic and compatibility tests
+scripts/             build, signing, interface and installation checks
+packaging/           launcher, installer and license texts
+repertoire/          source scores with their credits
+docs/                development guide and images
+```
+</details>
+
+## Known limitations
+
+- Windows only.
+- A computer keyboard sends no velocity, so note volume depends on the game.
+- Automated tests do not verify the sound the game produces.
+- The interface is in Portuguese.
+
+## Privacy
+
+No telemetry. Songs and preferences stay in `%LOCALAPPDATA%\TesseraPiano`. The only network access is the optional check for new versions on GitHub.
+
+## License
+
+Code under [MIT](LICENSE). Songs and dependencies keep their own [licenses and credits](THIRD_PARTY_NOTICES.md). Independent project, not affiliated with Roblox or Visual Pianos.
